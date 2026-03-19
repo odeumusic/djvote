@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJ Vote</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .subtitle {
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .yes-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .yes-btn:hover:not(:disabled) {
+            background: #45a049;
+        }
+        
+        .yes-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .no-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .no-btn:hover:not(:disabled) {
+            background: #da190b;
+        }
+        
+        .no-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .voting-section {
+            display: block;
+        }
+        
+        .voting-section.hidden {
+            display: none;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .results-section.show {
+            display: block;
+        }
+        
+        .voted-status {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .voted-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .voted-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .results-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .bar-container {
+            display: flex;
+            height: 40px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .bar-yes {
+            background: #4CAF50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .bar-no {
+            background: #f44336;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .total-votes {
+            font-size: 18px;
+            color: #333;
+            margin-top: 15px;
+        }
+        
+        .message {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .admin-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .admin-button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        
+        .admin-button:hover {
+            background: #5568d3;
+        }
+        
+        .admin-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .admin-panel.show {
+            display: block;
+        }
+        
+        .admin-panel input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        .admin-panel button {
+            width: 100%;
+            background: #f44336;
+            color: white;
+            margin: 10px 0;
+        }
+        
+        .admin-panel button:hover:not(:disabled) {
+            background: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 DJ VOTE</h1>
+        <p class="subtitle">Do you like what DJ plays right now?</p>
+        
+        <!-- Voting Section -->
+        <div class="voting-section" id="votingSection">
+            <div class="buttons">
+                <button class="yes-btn" onclick="vote('yes')">YES 👍</button>
+                <button class="no-btn" onclick="vote('no')">NO 👎</button>
+            </div>
+            <div class="message" id="message"></div>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="voted-status" id="votedStatus"></div>
+            
+            <div class="results-bar">
+                <div class="bar-container">
+                    <div class="bar-yes" id="barYes" style="width: 0%">
+                        <span id="yesPercentLabel">0%</span>
+                    </div>
+                    <div class="bar-no" id="barNo" style="width: 0%">
+                        <span id="noPercentLabel">0%</span>
+                    </div>
+                </div>
+                
+                <div class="bar-labels">
+                    <div><strong>YES:</strong> <span id="yesCount">0</span></div>
+                    <div><strong>NO:</strong> <span id="noCount">0</span></div>
+                </div>
+                
+                <div class="total-votes">
+                    Total: <strong id="totalVotes">0</strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-section">
+            <button class="admin-button" onclick="toggleAdmin()">⚙️ Admin</button>
+            
+            <div class="admin-panel" id="adminPanel">
+                <h3>Reset Votes</h3>
+                <input type="password" id="password" placeholder="Enter admin password">
+                <button onclick="resetVotes()">🔄 Reset</button>
+                <button onclick="toggleAdmin()" style="background: #999;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwj30YmMZ2gVyxg-w2-lG8JZtlOL7IQhWuP9w0prz5jS7zhPHjSuUXlNIIN47bTrujX/exec';
+        const COOLDOWN = 2 * 60 * 60 * 1000;
+        
+        let lastVote = localStorage.getItem('lastVote') ? parseInt(localStorage.getItem('lastVote')) : 0;
+        let userVote = localStorage.getItem('userVote') || null;
+        
+        function toggleAdmin() {
+            document.getElementById('adminPanel').classList.toggle('show');
+        }
+        
+        function vote(type) {
+            const now = Date.now();
+            
+            if (lastVote && now - lastVote < COOLDOWN) {
+                const mins = Math.ceil((COOLDOWN - (now - lastVote)) / 60000);
+                showMsg('You can vote again in ' + mins + ' minutes', 'error');
+                return;
+            }
+            
+            fetch(API_URL, {
+                method: 'POST',
+                body: new URLSearchParams({ vote: type, ip: Date.now() })
+            })
+            .then(r => r.json())
+            .then(data => {
+                localStorage.setItem('lastVote', now);
+                localStorage.setItem('userVote', type);
+                lastVote = now;
+                userVote = type;
+                
+                updateResults(data);
+                showVotedStatus(type);
+            })
+            .catch(() => showMsg('Error!', 'error'));
+        }
+        
+        function showVotedStatus(type) {
+            const votingSection = document.getElementById('votingSection');
+            const resultsSection = document.getElementById('resultsSection');
+            const votedStatus = document.getElementById('votedStatus');
+            
+            if (type === 'yes') {
+                votedStatus.textContent = '✅ You Voted YES';
+                votedStatus.className = 'voted-status voted-yes';
+            } else {
+                votedStatus.textContent = '❌ You Voted NO';
+                votedStatus.className = 'voted-status voted-no';
+            }
+            
+            votingSection.classList.add('hidden');
+            resultsSection.classList.add('show');
+        }
+        
+        function updateResults(data) {
+            const yesPercent = data.yesPercent;
+            const noPercent = data.noPercent;
+            
+            document.getElementById('barYes').style.width = yesPercent + '%';
+            document.getElementById('barNo').style.width = noPercent + '%';
+            document.getElementById('yesPercentLabel').textContent = yesPercent + '%';
+            document.getElementById('noPercentLabel').textContent = noPercent + '%';
+            document.getElementById('yesCount').textContent = data.yes;
+            document.getElementById('noCount').textContent = data.no;
+            document.getElementById('totalVotes').textContent = data.total;
+        }
+        
+        function showMsg(text, type) {
+            const el = document.getElementById('message');
+            el.textContent = text;
+            el.className = 'message ' + type;
+        }
+        
+        function toggleAdmin() {
+            document.getElementById('adminPanel').classList.toggle('show');
+        }
+        
+        function resetVotes() {
+            const pwd = document.getElementById('password').value;
+            if (!pwd) {
+                showMsg('Enter password!', 'error');
+                return;
+            }
+            
+            if (!confirm('Reset all votes?')) return;
+            
+            fetch(API_URL, {
+                method: 'POST',
+                body: new URLSearchParams({ action: 'reset', password: pwd })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) {
+                    showMsg('Wrong password!', 'error');
+                } else {
+                    localStorage.removeItem('lastVote');
+                    localStorage.removeItem('userVote');
+                    lastVote = 0;
+                    userVote = null;
+                    document.getElementById('password').value = '';
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                }
+            })
+            .catch(() => showMsg('Error!', 'error'));
+        }
+        
+        window.addEventListener('load', () => {
+            const now = Date.now();
+            
+            if (userVote) {
+                showVotedStatus(userVote);
+                fetch(API_URL).then(r => r.json()).then(data => {
+                    if (data.total > 0) updateResults(data);
+                }).catch(() => {});
+            } else {
+                fetch(API_URL).then(r => r.json()).then(data => {
+                    if (data.total > 0) updateResults(data);
+                }).catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>
